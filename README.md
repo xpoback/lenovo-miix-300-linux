@@ -1,0 +1,85 @@
+# Linux on the Lenovo Miix 300-10IBY
+
+Everything I know about running Linux on this small tablet with a detachable keyboard: what works, what does not, what I tried, and the drivers and programs that fill the holes. I came back to it about once a year. In December 2026 it finally works, cameras included.
+
+This page is for the **Miix 300-10IBY, type 80NR**: Intel Atom Z3735F (Bay Trail), 2 GB memory, 32 GB storage, 10 inch screen. The Miix 310, 320 and 510 are different machines.
+
+## What works
+
+Debian 12 "bookworm" with the LXQt desktop and Debian's own 6.1 kernel, December 2026:
+
+| Part | Works | What it needs |
+|---|---|---|
+| Screen, touchscreen | yes | |
+| Rotation of screen and touch, also automatic | yes | [miix-rotate](https://github.com/xpoback/miix-rotate) |
+| Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras) |
+| Speakers, microphone | yes | `firmware-intel-sound` |
+| Keyboard | yes | |
+| Wi-Fi | yes, connecting can take a minute or two | `firmware-realtek`, [miix-wifi](https://github.com/xpoback/miix-wifi) for unattended use |
+| Bluetooth | seems to work, not tested in depth | `firmware-realtek` |
+| Motion sensor | yes | `iio-sensor-proxy` |
+| Battery level | yes | |
+| Sleep and wake-up | not tested | |
+
+It stays a slow machine. Terminal, files, a light website and the cameras are fine. Heavy websites and online video are too much for it.
+
+## Installing Debian 12
+
+1. **Turn Secure Boot off** in the firmware settings.
+2. **Use a USB stick in the port of the keyboard.** Starting from the microSD card reader did not work for me, see below.
+3. **Take the normal 64-bit image** (amd64, "netinst") of Debian 12 and write it to the stick. Version 12.15 is the one running here.
+4. Choose LXQt or another light desktop.
+5. Install the packages from the table above.
+
+### The 32-bit start problem
+
+The processor is 64-bit, but the tablet's firmware starts 32-bit boot files only. It looks for `EFI/boot/bootia32.efi` on the stick. Many 64-bit Linux images contain only `bootx64.efi`, and the tablet then ignores the stick.
+
+- Debian 12's 64-bit images contain both files, and the installer picks the matching boot program (`grub-efi-ia32`).
+- For other systems, copy a `bootia32.efi` to `EFI/boot/` on the stick. After the installation, the system needs the 32-bit GRUB, on Debian and Ubuntu the package `grub-efi-ia32`.
+- If only the GRUB prompt appears, GRUB started but did not find its configuration. `ls` lists the partitions, `configfile (hd0,gpt2)/boot/grub/grub.cfg` starts the menu from the right one.
+
+To check the firmware on a running Linux: `cat /sys/firmware/efi/fw_platform_size` prints `32`.
+
+### The microSD card reader
+
+The start menu listed the card, under a name like "Linpus lite", and then failed to load anything. As far as I know, that name comes from the firmware and says nothing about the system on the card. The same kind of installer on a USB stick in the keyboard's port worked.
+
+## Which systems I tried
+
+The Debian 12 part is measured on the tablet. The rest is from memory, over about five years, so versions are missing.
+
+| System | Result |
+|---|---|
+| **Debian 12, LXQt** | Works, see above. This is what I use |
+| Windows 10 (32-bit) | Lenovo has drivers for everything, but the tablet is slow with it |
+| ChromeOS Flex or an earlier version of it | Easy to install, ran well. No cameras, no sound, battery empty quickly, online video too slow. It wants a Google login, and typing a long password every time is no fun |
+| Fedora | The installer was extremely slow at every step and failed in the middle of the installation. I did not try again |
+| Peppermint OS (probably) | Installed after a lot of manual work on GRUB. No cameras, rotation was a hassle, battery empty quickly |
+
+The same three things made me give up each time: cameras, rotation with touch, and the battery.
+
+## Known problems
+
+| Problem | What helps |
+|---|---|
+| After `xrandr --rotate`, taps land in the wrong place | [miix-rotate](https://github.com/xpoback/miix-rotate) |
+| Panel and desktop icons ignore taps after the keyboard lost contact | miix-rotate restarts them. The keyboard is a USB device, and its contact drops out easily when the tablet is turned |
+| Wi-Fi needs many attempts to connect after a start | Wait a minute or two. [miix-wifi](https://github.com/xpoback/miix-wifi) keeps trying. The cause is unknown |
+| Other devices cannot find the tablet although Wi-Fi is connected | Turn Wi-Fi off and on. miix-wifi does it by itself |
+| LXQt installs ConnMan, and NetworkManager beside it also controls Wi-Fi | Use one of them: `sudo systemctl disable --now connman connman-wait-online` |
+| Battery empty quickly | Debian's `tlp` is installed here. With light use, the battery reported 2.7 W and 8.7 hours left at 79 %. That is an estimate, I have not measured a full discharge |
+
+## How the cameras were found
+
+The usual answer for these tablets is that the cameras do not work. The camera processor, PCI device `8086:0f38`, is missing from `lspci`, so Linux has nothing to load a driver for.
+
+It is there. The firmware puts it inside the graphics device, where only the Windows driver looks for it. Its settings can be reached through a side channel of the chip, and its memory through the address in the firmware tables. With a small helper module, Linux's own `atomisp` driver runs on it. I found no Linux driver for the front camera's sensor, so it got a new one.
+
+All details: [how the drivers work](https://github.com/xpoback/miix-cameras/blob/main/docs/how-it-works.md) and [hardware facts](https://github.com/xpoback/miix-cameras/blob/main/docs/hardware.md).
+
+## Do you have this tablet?
+
+Tell me what works for you, on which system. Open an issue on this page. Most wanted: other Linux versions, sleep and wake-up, Bluetooth, and other Bay Trail tablets with the same hidden camera processor.
+
+This guide is free for any use, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
