@@ -11,6 +11,7 @@ Debian 12 "bookworm" with the LXQt desktop and Debian's own 6.1 kernel, December
 | Part | Works | What it needs |
 |---|---|---|
 | Screen, touchscreen | yes | |
+| Screen brightness | yes | [a small fix](#brightness) |
 | Rotation of screen and touch, also automatic | yes | [miix-rotate](https://github.com/xpoback/miix-rotate) |
 | Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras) |
 | Speakers, microphone | yes | `firmware-intel-sound` |
@@ -68,7 +69,26 @@ The same three things made me give up each time: cameras, rotation with touch, a
 | Wi-Fi needs many attempts to connect after a start | Wait a minute or two. [miix-wifi](https://github.com/xpoback/miix-wifi) keeps trying. The cause is unknown |
 | Other devices cannot find the tablet although Wi-Fi is connected | Turn Wi-Fi off and on. miix-wifi does it by itself |
 | LXQt installs ConnMan, and NetworkManager beside it also controls Wi-Fi | Use one of them: `sudo systemctl disable --now connman connman-wait-online` |
-| Battery empty quickly | Debian's `tlp` is installed here. With light use, the battery reported 2.7 W and 8.7 hours left at 79 %. That is an estimate, I have not measured a full discharge |
+| The brightness slider has no effect | [Load the brightness control earlier](#brightness) |
+| Battery empty quickly | With Debian 12 and `tlp`, it lasts about 7 hours with light use |
+
+### Brightness
+
+The kernel log shows `Failed to get the SoC PWM chip`, and `/sys/class/backlight` has only `acpi_video0`, which does nothing. The graphics driver looks for the brightness control once, before Debian has loaded the driver for it. These commands put that driver into the boot image and load it first:
+
+```bash
+echo "softdep i915 pre: pwm-lpss-platform" | sudo tee /etc/modprobe.d/miix-backlight.conf
+```
+
+```bash
+printf '%s\n' '#!/bin/sh' '[ "$1" = prereqs ] && exit 0' '. /usr/share/initramfs-tools/hook-functions' 'manual_add_modules pwm-lpss pwm-lpss-platform' | sudo tee /etc/initramfs-tools/hooks/miix-backlight
+```
+
+```bash
+sudo chmod 755 /etc/initramfs-tools/hooks/miix-backlight && sudo update-initramfs -u
+```
+
+The last command takes about two minutes. After a restart, `/sys/class/backlight/intel_backlight` exists and `echo 60 | sudo tee /sys/class/backlight/intel_backlight/brightness` changes the light. GNOME's own brightness slider then works. In LXQt, the Backlight slider also needs the package `liblxqt-backlight-helper`. Use the slider in LXQt's Brightness window. The Backlight widget for the panel is not usable by touch: its popup stayed open here and blocked all taps on the screen. The Brightness slider next to it only makes the picture darker or paler and saves no power. If the screen stays black, add `modprobe.blacklist=pwm_lpss_platform` to the `linux` line in the start menu.
 
 ## How the cameras were found
 
