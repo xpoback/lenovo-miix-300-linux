@@ -43,7 +43,7 @@ GNOME is recommended. Rotation and the brightness slider work there without extr
 
 The screen is built in sideways. A start option keeps the login screen and GNOME upright while the keyboard is attached: add `video=DSI-1:panel_orientation=right_side_up` to `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub`, run `sudo update-grub` and restart.
 
-GNOME shows an empty screen until its overview is opened. The Debian package `gnome-shell-extension-dashtodock` keeps the program bar visible. Log out and in after the installation, then switch it on with `gnome-extensions enable dash-to-dock@micxgx.gmail.com`. The extension Desktop Icons NG (`gnome-shell-extension-desktop-icons-ng`) is not recommended: it has no touch gestures and can freeze GNOME at login. `gsettings set org.gnome.nautilus.preferences click-policy single` makes one tap enough to open files in the file manager.
+GNOME shows an empty screen until its overview is opened. The Debian package `gnome-shell-extension-dashtodock` keeps the program bar visible. Log out and in after the installation, then switch it on with `gnome-extensions enable dash-to-dock@micxgx.gmail.com`. The extension Desktop Icons NG (`gnome-shell-extension-desktop-icons-ng`) is not recommended, because it has no touch gestures. `gsettings set org.gnome.nautilus.preferences click-policy single` makes one tap enough to open files in the file manager.
 
 ### The 32-bit start problem
 
