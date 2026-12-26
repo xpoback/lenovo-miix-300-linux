@@ -20,9 +20,8 @@ Debian 12 "bookworm" with GNOME or LXQt and Debian's own 6.1 kernel, December 20
 | Bluetooth | seems to work, not tested in depth | `firmware-realtek` |
 | Motion sensor | yes | `iio-sensor-proxy` |
 | Battery level | yes | |
+| Online video | yes, playback depends on the resolution, among other things | |
 | Sleep and wake-up | not tested | |
-
-Performance is limited. Terminal, file manager, simple websites and the cameras run well. Demanding websites and online video are too heavy for the hardware.
 
 ## Installing Debian 12
 
@@ -67,8 +66,8 @@ The results for Debian 12 were measured on the tablet in December 2026. The othe
 | System | Result |
 |---|---|
 | **Debian 12, GNOME or LXQt** | Works, see above |
-| Windows 10 (32-bit) | Lenovo provides drivers for all parts. Slow |
-| ChromeOS Flex or an earlier version of it | Easy to install, runs smoothly. No cameras, no sound, short battery life, online video too slow. Requires a Google login |
+| Windows 10 (32-bit) | Lenovo provides drivers for all parts |
+| ChromeOS Flex or an earlier version of it | No cameras, no sound, short battery life. Requires a Google login |
 | Fedora | The installer was very slow and failed during the installation |
 | Peppermint OS (probably) | Installation required extensive manual changes to GRUB. No cameras, rotation difficult to set up, short battery life |
 
