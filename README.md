@@ -16,7 +16,7 @@ Debian 12 "bookworm" with GNOME or LXQt and Debian's own 6.1 kernel, December 20
 | Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras) |
 | Speakers, microphone | yes | `firmware-intel-sound` |
 | Keyboard | yes | |
-| Wi-Fi | yes, connecting can take a minute or two | `firmware-realtek`, [miix-wifi](https://github.com/xpoback/miix-wifi) for unattended use |
+| Wi-Fi | yes | `firmware-realtek`, and the corrected driver from [miix-wifi](https://github.com/xpoback/miix-wifi). With the original driver, connecting can take up to two minutes |
 | Bluetooth | seems to work, not tested in depth | `firmware-realtek` |
 | Motion sensor | yes | `iio-sensor-proxy` |
 | Battery level | yes | |
@@ -79,7 +79,7 @@ The recurring problems were the cameras, rotation with touch, and battery life.
 |---|---|
 | LXQt and other X11 desktops: after `xrandr --rotate`, taps land in the wrong place | [miix-rotate](https://github.com/xpoback/miix-rotate) |
 | LXQt: panel and desktop icons ignore taps after the keyboard lost contact | miix-rotate restarts them. The keyboard is a USB device, and its contact drops out easily when the tablet is turned |
-| Wi-Fi needs many attempts to connect after a start | Wait a minute or two. [miix-wifi](https://github.com/xpoback/miix-wifi) keeps trying. The cause is unknown |
+| Wi-Fi needs many attempts to connect after a start | The driver leaves the antenna, which Wi-Fi and Bluetooth share, assigned to Bluetooth. [miix-wifi](https://github.com/xpoback/miix-wifi) contains a corrected driver |
 | Other devices cannot find the tablet although Wi-Fi is connected | Turn Wi-Fi off and on. miix-wifi does it by itself |
 | LXQt installs ConnMan, and NetworkManager beside it also controls Wi-Fi | Use one of them: `sudo systemctl disable --now connman connman-wait-online` |
 | The brightness slider has no effect | [Load the brightness control earlier](#brightness) |
