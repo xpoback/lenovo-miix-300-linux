@@ -6,13 +6,13 @@ This page is for the **Miix 300-10IBY, type 80NR**: Intel Atom Z3735F (Bay Trail
 
 ## What works
 
-Debian 12 "bookworm" with the LXQt desktop and Debian's own 6.1 kernel, December 2026:
+Debian 12 "bookworm" with GNOME or LXQt and Debian's own 6.1 kernel, December 2026:
 
 | Part | Works | What it needs |
 |---|---|---|
 | Screen, touchscreen | yes | |
 | Screen brightness | yes | [a small fix](#brightness) |
-| Rotation of screen and touch, also automatic | yes | [miix-rotate](https://github.com/xpoback/miix-rotate) |
+| Rotation of screen and touch, also automatic | yes | GNOME: `iio-sensor-proxy`, turns by itself while the keyboard is detached. LXQt and other X11 desktops: [miix-rotate](https://github.com/xpoback/miix-rotate) |
 | Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras) |
 | Speakers, microphone | yes | `firmware-intel-sound` |
 | Keyboard | yes | |
@@ -29,8 +29,22 @@ It stays a slow machine. Terminal, files, a light website and the cameras are fi
 1. **Turn Secure Boot off** in the firmware settings.
 2. **Use a USB stick in the port of the keyboard.** Starting from the microSD card reader did not work for me, see below.
 3. **Take the normal 64-bit image** (amd64, "netinst") of Debian 12 and write it to the stick. Version 12.15 is the one running here.
-4. Choose LXQt or another light desktop.
+4. Choose GNOME or LXQt, see [GNOME or LXQt](#gnome-or-lxqt).
 5. Install the packages from the table above.
+
+### GNOME or LXQt
+
+Take GNOME. Rotation and the brightness slider work there without extra programs, and it needs only about 150 MB more memory.
+
+| | GNOME (Wayland) | LXQt (X11) |
+|---|---|---|
+| Rotation | built in | needs [miix-rotate](https://github.com/xpoback/miix-rotate) |
+| Brightness slider | works with [the fix](#brightness) | also needs `liblxqt-backlight-helper` |
+| Memory used after login | 870 MB | 716 MB |
+
+The screen is built in sideways. For a login screen and a GNOME desktop that stand upright with the keyboard attached, I use a start option: add `video=DSI-1:panel_orientation=right_side_up` to `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub`, run `sudo update-grub` and restart.
+
+GNOME shows an empty screen until you open its overview. Two extensions from Debian change that: `gnome-shell-extension-dashtodock` keeps the program bar visible, `gnome-shell-extension-desktop-icons-ng` shows the files of the `Desktop` folder on the desktop. The second one is made for a mouse and has no press and hold. `gsettings set org.gnome.nautilus.preferences click-policy single` makes one tap enough to open something. Log out and in after the installation, then switch them on with `gnome-extensions enable dash-to-dock@micxgx.gmail.com` and `gnome-extensions enable ding@rastersoft.com`.
 
 ### The 32-bit start problem
 
@@ -52,7 +66,7 @@ The Debian 12 part is measured on the tablet. The rest is from memory, over abou
 
 | System | Result |
 |---|---|
-| **Debian 12, LXQt** | Works, see above. This is what I use |
+| **Debian 12, GNOME or LXQt** | Works, see above. This is what I use |
 | Windows 10 (32-bit) | Lenovo has drivers for everything, but the tablet is slow with it |
 | ChromeOS Flex or an earlier version of it | Easy to install, ran well. No cameras, no sound, battery empty quickly, online video too slow. It wants a Google login, and typing a long password every time is no fun |
 | Fedora | The installer was extremely slow at every step and failed in the middle of the installation. I did not try again |
@@ -64,8 +78,8 @@ The same three things made me give up each time: cameras, rotation with touch, a
 
 | Problem | What helps |
 |---|---|
-| After `xrandr --rotate`, taps land in the wrong place | [miix-rotate](https://github.com/xpoback/miix-rotate) |
-| Panel and desktop icons ignore taps after the keyboard lost contact | miix-rotate restarts them. The keyboard is a USB device, and its contact drops out easily when the tablet is turned |
+| LXQt and other X11 desktops: after `xrandr --rotate`, taps land in the wrong place | [miix-rotate](https://github.com/xpoback/miix-rotate) |
+| LXQt: panel and desktop icons ignore taps after the keyboard lost contact | miix-rotate restarts them. The keyboard is a USB device, and its contact drops out easily when the tablet is turned |
 | Wi-Fi needs many attempts to connect after a start | Wait a minute or two. [miix-wifi](https://github.com/xpoback/miix-wifi) keeps trying. The cause is unknown |
 | Other devices cannot find the tablet although Wi-Fi is connected | Turn Wi-Fi off and on. miix-wifi does it by itself |
 | LXQt installs ConnMan, and NetworkManager beside it also controls Wi-Fi | Use one of them: `sudo systemctl disable --now connman connman-wait-online` |
