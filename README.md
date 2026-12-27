@@ -13,15 +13,15 @@ Debian 12 "bookworm" with GNOME or LXQt and Debian's own 6.1 kernel, December 20
 | Screen, touchscreen | yes | |
 | Screen brightness | yes | [a configuration change](#brightness) |
 | Rotation of screen and touch, also automatic | yes | GNOME: `iio-sensor-proxy`, turns by itself while the keyboard is detached. LXQt and other X11 desktops: [miix-rotate](https://github.com/xpoback/miix-rotate) |
-| Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras) |
+| Front and back camera | yes | [miix-cameras](https://github.com/xpoback/miix-cameras). It also contains drivers for Linux 6.12 (Debian 13, LMDE 7), tested only on [another tablet](#other-tablets) |
 | Speakers, microphone | yes | `firmware-intel-sound` |
 | Keyboard | yes | |
-| Wi-Fi | yes | `firmware-realtek`, and the corrected driver from [miix-wifi](https://github.com/xpoback/miix-wifi). With the original driver, connecting can take up to two minutes |
+| Wi-Fi | yes | `firmware-realtek`, and the corrected driver from [miix-wifi](https://github.com/xpoback/miix-wifi). With the original driver, connecting can take up to two minutes, and Wi-Fi can stay offline until a restart |
 | Bluetooth | seems to work, not tested in depth | `firmware-realtek` |
 | Motion sensor | yes | `iio-sensor-proxy` |
-| Battery level | yes | |
+| Battery level | yes, too low below about 30 %, see [below](#known-problems) | |
 | Online video | yes, playback depends on the resolution, among other things | |
-| Sleep and wake-up | not tested | |
+| Sleep and wake-up | yes, tested once for 10 seconds. The other parts were not tested after waking | Closing the lid starts it |
 
 ## Installing Debian 12
 
@@ -80,9 +80,12 @@ The recurring problems were the cameras, rotation with touch, and battery life.
 | LXQt and other X11 desktops: after `xrandr --rotate`, taps land in the wrong place | [miix-rotate](https://github.com/xpoback/miix-rotate) |
 | LXQt: panel and desktop icons ignore taps after the keyboard lost contact | miix-rotate restarts them. The keyboard is a USB device, and its contact drops out easily when the tablet is turned |
 | Wi-Fi needs many attempts to connect after a start | The driver leaves the antenna, which Wi-Fi and Bluetooth share, assigned to Bluetooth. [miix-wifi](https://github.com/xpoback/miix-wifi) contains a corrected driver |
+| Wi-Fi stays offline, the log repeats `Association request to the driver failed` | The driver does not report a lost connection, and the kernel refuses every new one. Corrected in miix-wifi. With the original driver, restart the tablet |
+| Wi-Fi drops when it changes to another access point | The driver erases the settings of the new connection before it uses them. Corrected in miix-wifi |
 | Other devices cannot find the tablet although Wi-Fi is connected | Turn Wi-Fi off and on. miix-wifi does it by itself |
 | LXQt installs ConnMan, and NetworkManager beside it also controls Wi-Fi | Use one of them: `sudo systemctl disable --now connman connman-wait-online` |
 | The brightness slider has no effect | [Load the brightness control earlier](#brightness) |
+| The battery level falls quickly below about 30 % and shows 0 % too early | The estimate of the battery chip is too low in this range. In normal use, the tablet ran about 2 hours longer after it reached 0 %. An automatic shutdown at 2 % therefore comes early |
 | Short battery life | With Debian 12 and `tlp`, about 7 hours with light use |
 
 ### Brightness
@@ -111,8 +114,12 @@ The processor is present. The firmware places it inside the graphics device, whe
 
 All details: [how the drivers work](https://github.com/xpoback/miix-cameras/blob/main/docs/how-it-works.md) and [hardware facts](https://github.com/xpoback/miix-cameras/blob/main/docs/hardware.md).
 
+## Other tablets
+
+The Saphir WinPad 10.1 FHD (Atom Z3735F) has the same hidden camera processor, the same two camera sensors and the same Wi-Fi chip. According to its owner, both cameras work there with miix-cameras, on Debian 12 with Linux 6.1 and on LMDE 7 with Linux 6.12, also after 4 minutes of sleep ([report](https://github.com/xpoback/miix-cameras/issues/1)). The Wi-Fi corrections were tested on it as well, with the driver ported to Linux 6.12. miix-wifi itself contains the driver for Linux 6.1 only.
+
 ## Feedback
 
-Test reports are welcome as issues in this repository, especially about other Linux versions, sleep and wake-up, Bluetooth, and other Bay Trail tablets with the same hidden camera processor.
+Test reports are welcome as issues in this repository, especially about other Linux versions, longer sleep, Bluetooth, and further Bay Trail tablets with the same hidden camera processor.
 
 This guide is free for any use, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
